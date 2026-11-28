@@ -13,7 +13,7 @@ interface Produk {
 
 let daftarProduk: Produk[] = [];
 
-//Cari Produk ID
+//CARI PRODUK ID
 function cariProdukId(id: string): number {
     for (let i: number = 0; i < daftarProduk.length; i++) {
         if (daftarProduk[i]?.id.toLowerCase() === id.toLowerCase()) {
@@ -23,15 +23,15 @@ function cariProdukId(id: string): number {
     return -1;
 }
 
-//Agar sesuai dengan ID
+//VALIDASI SESUAI ID
 function validasiAngka(nilai: number): boolean {
-    return nilai >=0;
+    return !isNaN(nilai)&& nilai >=0;
 }
 
 function hitungHargaProduk(produk: Produk, tipeIsi: string, tipeGas: string): number {
     let hargaSatuan: number = produk.harga;
 
-    //Jenis Produk
+    //JENIS PRODUK
     switch (produk.jenis.toLowerCase()) {
         case "makanan":
         case "minuman":
@@ -67,14 +67,14 @@ function hitungHargaProduk(produk: Produk, tipeIsi: string, tipeGas: string): nu
 return hargaSatuan;
 }
 
-//Create
+//CREATE
 function tambahProduk(): void {
     console.log("\n--- TAMBAH PRODUK BARU (CREATE) ---");
-    const id: string = readlinesync.question("Masukkan ID Produk");
+    const id: string = readlinesync.question("Masukkan ID Produk").trim();
 
     //Cek validitas ID
-    if (id === " "){
-        console.log("ID Tidak Tersedia");
+    if (id === ""){
+        console.log("ID Tidak Tersedia/Kosong");
         return;
     }
     if (cariProdukId(id) !== -1) {
@@ -92,7 +92,7 @@ function tambahProduk(): void {
 
 //Validitas Data Pencarian
 if (nama == "" || jenis === "" || !validasiAngka(harga) || !validasiAngka(stok)) {
-    console.log("Data Tidak Valid, Pastikan Nama dan Stok Barang Benar");
+    console.log("Data Tidak Valid! Pastikan Nama dan Stok Barang Berupa Angka");
     return;
 }
 
@@ -283,7 +283,7 @@ let pilihanMenu: string = "";
 
 do {
     console.log("\n====================================");
-    console.log("      SISTEM KASIR TOKO MBAK TIKA");
+    console.log("      SISTEM KASIR TOKO MBAK TIKA     ");
     console.log("\n====================================");
     console.log("1. Create (Tambah Produk)" );
     console.log("2. Read (Lihat ID Produk)" );
