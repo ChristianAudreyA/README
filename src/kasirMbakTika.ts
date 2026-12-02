@@ -15,17 +15,14 @@ let daftarProduk: Produk[] = [];
 
 //Cari Produk ID
 function cariProdukId(id: string): number {
-  for (let i: number = 0; i < daftarProduk.length; i++) {
-    if (daftarProduk[i]?.id.toLowerCase() === id.toLowerCase()) {
-      return i;
-    }
-  }
-  return -1;
+  return daftarProduk.findIndex(
+    (p: Produk) => p.id.toLowerCase() === id.toLowerCase(),
+  );
 }
 
-//Agar sesuai dengan ID
+//Agar sesuai dengan ID (tidak NaN & Negatif)
 function validasiAngka(nilai: number): boolean {
-  return nilai >= 0;
+  return !isNaN(nilai) && nilai >= 0;
 }
 
 function hitungHargaProduk(
@@ -65,6 +62,9 @@ function hitungHargaProduk(
         console.log("Tidak tersedia");
       }
       break;
+    default:
+      hargaSatuan = produk.harga;
+      break;
   }
 
   return hargaSatuan;
@@ -73,10 +73,10 @@ function hitungHargaProduk(
 //Create
 function tambahProduk(): void {
   console.log("\n--- TAMBAH PRODUK BARU (CREATE) ---");
-  const id: string = readlinesync.question("Masukkan ID Produk");
+  const id: string = readlinesync.question("Masukkan ID Produk: ").trim();
 
   //Cek validitas ID
-  if (id === " ") {
+  if (id === "") {
     console.log("ID Tidak Tersedia");
     return;
   }
@@ -129,26 +129,57 @@ function tambahProduk(): void {
 //Fitur Read (detail Produk)
 function lihatProdukById(): void {
   console.log("\n---LIHAT DETAIL PRODUK ID ---");
-  const id: string = readlinesync
-    .question("Masukkan ID Produk yang dicari: ")
-    .trim();
-  const indeks: number = cariProdukId(id);
+  if (daftarProduk.length === 0) {
+    console.log("Data Produk Masih Kosong");
+    return;
+  }
 
-  if (indeks !== -1) {
-    const produk = daftarProduk[indeks]!;
-    console.log("ID Produk      : " + produk.id);
-    console.log("Nama Produk    :  " + produk.nama);
-    console.log("Jenis Produk   : " + produk.jenis);
-    console.log("Harga Dasar    : Rp." + produk.harga);
-    console.log("Stok           : " + produk.stok);
-    console.log(
-      "Status Diskon  : " + (produk.statusDiskon ? "Aktif" : "Tidak Aktif"),
-    );
-    console.log(
-      "Ketersediaa    : " + (produk.tersedia ? "Tersedia" : "Kosong"),
-    );
+  console.log("1. Tampilkan Seluruh Produk");
+  console.log("2. Lihat Detail Produk Berdasarkan ID");
+  const pilihRead: string = readlinesync.question("Pilih Opsi (1-2): ").trim();
+
+  if (pilihRead === "1") {
+    console.log("\n--- DAFTAR SELURUH PRODUK---");
+    daftarProduk.forEach((p: Produk, index: number) => {
+      console.log(
+        index +
+          1 +
+          ". [" +
+          p.id +
+          "] " +
+          p.nama +
+          " (" +
+          p.jenis +
+          ") | Harga: Rp." +
+          p.harga +
+          " | Stok: " +
+          p.stok,
+      );
+    });
+  } else if (pilihRead === "2") {
+    const id: string = readlinesync
+      .question("Masukkan ID Produk yang Dicari: ")
+      .trim();
+    const indeks: number = cariProdukId(id);
+
+    if (indeks !== -1) {
+      const produk = daftarProduk[indeks]!;
+      console.log("ID Produk      : " + produk.id);
+      console.log("Nama Produk    : " + produk.nama);
+      console.log("Jenis Produk   : " + produk.jenis);
+      console.log("Harga Produk   : Rp. " + produk.harga);
+      console.log("Stok           : " + produk.stok);
+      console.log(
+        "Status Diskon  : " + (produk.statusDiskon ? "Aktif" : "Tidak Aktif"),
+      );
+      console.log(
+        "Ketersediaan   : " + (produk.tersedia ? "Tersedia" : "Kosong"),
+      );
+    } else {
+      console.log("Data Tidak Ditemukan/Salah");
+    }
   } else {
-    console.log("Data Tidak Ditemukan.");
+    console.log("Pilihan Tidak Valid.");
   }
 }
 
@@ -195,7 +226,7 @@ function ubahProduk(): void {
     return;
   }
 
-  //Update Data Pada Array
+  //UPDATE Data Pada Array
   produk.nama = namaBaru;
   produk.jenis = jenisBaru;
   produk.harga = hargaBaru;
@@ -203,10 +234,10 @@ function ubahProduk(): void {
   produk.statusDiskon = diskonBaru === "ya";
   produk.tersedia = tersediaBaru === "ya";
 
-  console.log("Data berhasil dimasukkan!");
+  console.log("Data Berhasil Dimasukkan!");
 }
 
-//Fitur Delete
+//Fitur DELETE
 function hapusProduk(): void {
   console.log("\n--- HAPUS DATA PRODUK ---");
   const id: string = readlinesync
@@ -235,30 +266,74 @@ function hapusProduk(): void {
   }
 }
 
-//Fitur Search Produk ID
+//Fitur SEARCH & FILTER Produk ID
 function cariProduk(): void {
   console.log("\n---CARI PRODUK---");
-  const katakunci: string = readlinesync
-    .question("Masukkan ID produk: ")
-    .toLowerCase();
-  let jumlahKetemu: number = 0;
+  console.log("1. Cari Berdasarkan Kata Kunci Nama");
+  console.log("2. Filter Berdasarkan Jenis Produk");
+  const pilihCari: string = readlinesync.question("Pilih Opsi (1-2): ").trim();
 
-  //Looping array
-  for (let i: number = 0; i < daftarProduk.length; i++) {
-    const p = daftarProduk[i]!;
-    if (
-      p.nama.toLowerCase().includes(katakunci) ||
-      p.jenis.toLowerCase().includes(katakunci)
-    ) {
-      console.log(
-        `- [${p.id}]  [${p.nama}]  [${p.jenis}] | Harga: Rp [${p.harga}] | Stok:  [${p.stok}]`,
-      );
-      jumlahKetemu++;
+  if (pilihCari === "1") {
+    const katakunci: string = readlinesync
+      .question("Masukkan Nama Produk: ")
+      .toLowerCase();
+    let jumlahKetemu: number = 0;
+
+    //Looping array
+    for (let i: number = 0; i < daftarProduk.length; i++) {
+      const p = daftarProduk[i]!;
+      if (p.nama.toLowerCase().includes(katakunci)) {
+        console.log(
+          "- [" +
+            p.id +
+            "] [" +
+            p.nama +
+            "] [" +
+            p.jenis +
+            "] | Harga: Rp." +
+            p.harga +
+            " | Stok: " +
+            p.stok,
+        );
+        jumlahKetemu++;
+      }
     }
-  }
 
-  if (jumlahKetemu === 0) {
-    console.log("Data Tidak Ditemukan");
+    if (jumlahKetemu === 0) {
+      console.log("Data Tidak Ditemukan");
+    }
+  } else if (pilihCari === "2") {
+    const filterJenis: string = readlinesync
+      .question("Masukkan Jenis (makanan/minuman/galon/gas): ")
+      .trim()
+      .toLowerCase();
+
+    //FILTER ARRAY
+    const hasilFilter: Produk[] = daftarProduk.filter(
+      (p: Produk) => p.jenis.toLowerCase() === filterJenis,
+    );
+
+    if (hasilFilter.length === 0) {
+      console.log("Data Tidak Ditemukan");
+    } else {
+      //LOOP
+      for (const p of hasilFilter) {
+        console.log(
+          "- [" +
+            p.id +
+            "] [" +
+            p.nama +
+            "] [" +
+            p.jenis +
+            "] | Harga: Rp." +
+            p.harga +
+            " | Stok: " +
+            p.stok,
+        );
+      }
+    }
+  } else {
+    console.log("Pilihan Tidak Valid");
   }
 }
 
@@ -266,7 +341,7 @@ function cariProduk(): void {
 function prosesTransaksi(): void {
   console.log("\n---TRANSAKSI KASIR---");
   const id: string = readlinesync
-    .question("Masukkan ID Produk yang dibeli")
+    .question("Masukkan ID Produk yang dibeli: ")
     .trim();
   const indeks: number = cariProdukId(id);
 
@@ -295,11 +370,11 @@ function prosesTransaksi(): void {
   //Input Tambahan Galon/Gas
   let tipeIsi: string = "-";
   let tipeGas: string = "-";
-  if (produk.jenis.toLowerCase() === "Galon") {
+  if (produk.jenis.toLowerCase() === "galon") {
     tipeIsi = readlinesync
       .question("Tipe Isi (isi_ulang/beli_baru): ")
       .toLowerCase();
-  } else if (produk.jenis.toLowerCase() === "Gas") {
+  } else if (produk.jenis.toLowerCase() === "gas") {
     tipeGas = readlinesync.question("Tipe Gas (3kg/5kg): ").toLowerCase();
     tipeIsi = readlinesync
       .question("Tipe Isi (isi_ulang/beli_baru): ")
@@ -320,10 +395,16 @@ function prosesTransaksi(): void {
 
   const hargaSatuan: number = hitungHargaProduk(produk, tipeIsi, tipeGas);
   const subtotal: number = hargaSatuan * jumlahBeli;
-  const diskon: number = produk.statusDiskon ? subtotal * 0.1 : 0;
+
+  let diskon: number = 0;
+  if (produk.statusDiskon) {
+    diskon = subtotal;
+    diskon *= 0.1;
+  }
   const biayaAdmin: number = metodeBayar === "qris" ? 2500 : 0;
-  const bonusPoin: number = Math.floor(subtotal / 10000);
   const totalAkhir: number = subtotal - diskon + biayaAdmin;
+  const bonusPoin: number = Math.floor(subtotal / 10000);
+  const sisaMenujuPoin: number = subtotal % 10000;
 
   //TAMPILAN STRUK
   console.log("\n-----STRUK PEMBAYARAN-----");
@@ -334,6 +415,9 @@ function prosesTransaksi(): void {
   console.log("\n--------------------------");
   console.log("Total Akhir    : Rp." + totalAkhir);
   console.log("Bonus Poin     : " + bonusPoin + "poin");
+  console.log(
+    "Sisa Belanja   : Rp." + sisaMenujuPoin + " menuju poin berikutnya",
+  );
 
   //Validasi stok
   if (uangPembayaran >= totalAkhir) {
