@@ -7,8 +7,7 @@ interface Produk {
   jenis: string; //Jenis Produk
   harga: number; //Harga Dasar
   stok: number; //Jumlah Stok barang
-  statusDiskon: boolean; //Apakah mendapatkan diskon?
-  tersedia: boolean; //Apakah barangnya tersedia di toko?
+  tersedia: boolean; //Status ketersediaan stok 
 }
 
 let daftarProduk: Produk[] = [];
@@ -72,7 +71,7 @@ function hitungHargaProduk(
 
 //Create
 function tambahProduk(): void {
-  console.log("\n--- TAMBAH PRODUK BARU (CREATE) ---");
+  console.log("\n------ TAMBAH PRODUK BARU (CREATE) ------");
   const id: string = readlinesync.question("Masukkan ID Produk: ").trim();
 
   //Cek validitas ID
@@ -95,12 +94,7 @@ function tambahProduk(): void {
   const stok: number = parseInt(
     readlinesync.question("Masukkan Jumlah Stok Barang: "),
   );
-  const inputDiskon: string = readlinesync
-    .question("Apakah Pelanggan Setia? (ya/tidak): ")
-    .toLowerCase();
-  const inputTersedia: string = readlinesync
-    .question("Apakah Produk Tersedia? (ya/tidak): ")
-    .toLowerCase();
+  
 
   //Validitas Data Pencarian
   if (
@@ -119,8 +113,7 @@ function tambahProduk(): void {
     jenis: jenis,
     harga: harga,
     stok: stok,
-    statusDiskon: inputDiskon === "ya",
-    tersedia: inputTersedia === "ya",
+    tersedia: stok > 0, //Otomatis tersedia apabila stok > 0
   };
   daftarProduk.push(produkBaru);
   console.log("Data Berhasil Ditambahkan!: ");
@@ -128,7 +121,7 @@ function tambahProduk(): void {
 
 //Fitur Read (detail Produk)
 function lihatProdukById(): void {
-  console.log("\n---LIHAT DETAIL PRODUK ID ---");
+  console.log("\n------ LIHAT DETAIL PRODUK ID ------");
   if (daftarProduk.length === 0) {
     console.log("Data Produk Masih Kosong");
     return;
@@ -139,8 +132,8 @@ function lihatProdukById(): void {
   const pilihRead: string = readlinesync.question("Pilih Opsi (1-2): ").trim();
 
   if (pilihRead === "1") {
-    console.log("\n--- DAFTAR SELURUH PRODUK---");
-    daftarProduk.forEach((p: Produk, index: number) => {
+    console.log("\n----- DAFTAR SELURUH PRODUK ------");
+    daftarProduk.forEach((p: Produk, index: number) => { //ForEach berguna untuk menampilkan semua data
       console.log(
         index +
           1 +
@@ -170,9 +163,6 @@ function lihatProdukById(): void {
       console.log("Harga Produk   : Rp. " + produk.harga);
       console.log("Stok           : " + produk.stok);
       console.log(
-        "Status Diskon  : " + (produk.statusDiskon ? "Aktif" : "Tidak Aktif"),
-      );
-      console.log(
         "Ketersediaan   : " + (produk.tersedia ? "Tersedia" : "Kosong"),
       );
     } else {
@@ -185,7 +175,7 @@ function lihatProdukById(): void {
 
 //Fitur Update
 function ubahProduk(): void {
-  console.log("\n--- UBAH DATA PRODUK (UPDATE) ---");
+  console.log("\n------ UBAH DATA PRODUK (UPDATE) ------");
   const id: string = readlinesync
     .question("Masukkan ID Produk yang Akan Diubah: ")
     .trim();
@@ -197,52 +187,47 @@ function ubahProduk(): void {
   }
 
   const produk = daftarProduk[indeks]!;
-  const namaBaru: string = readlinesync
+  console.log("(Tekan Enter Jika Tidak Ingin Mengubah Kolom Tertentu)");
+  const inputNama: string = readlinesync
     .question("Nama Baru (" + produk.nama + "): ")
     .trim();
-  const jenisBaru: string = readlinesync
+  const inputJenis: string = readlinesync
     .question("Jenis Baru (" + produk.jenis + "): ")
     .trim();
-  const hargaBaru: number = parseFloat(
-    readlinesync.question("Harga Baru (" + produk.harga + "): "),
-  );
-  const stokBaru: number = parseInt(
-    readlinesync.question("Stok Baru (" + produk.stok + "): "),
-  );
-  const diskonBaru: string = readlinesync
-    .question("Diskon 10% Aktif? (ya/tidak): ")
-    .toLowerCase();
-  const tersediaBaru: string = readlinesync
-    .question("Produk Tersedia? (ya/tidak): ")
-    .toLowerCase();
+  const inputHarga: string = readlinesync.question("Harga Baru (" + produk.harga + "): ").trim();
+  const inputStok: string = readlinesync.question("Stok Baru (" + produk.stok + "): ").trim();
+  
+  //Jika Input Kosong, Pakai Nilai Lama
+  const namaBaru: string = inputNama !== "" ? inputNama : produk.nama;
+  const jenisBaru: string = inputJenis !== "" ? inputJenis : produk.jenis;
+  const hargaBaru: number = inputHarga !== "" ? parseFloat(inputHarga) : produk.harga;
+  const stokBaru: number = inputStok !== "" ? parseInt(inputStok) : produk.stok;
 
-  if (
-    namaBaru === "" ||
-    jenisBaru === "" ||
-    !validasiAngka(hargaBaru) ||
-    !validasiAngka(stokBaru)
-  ) {
-    console.log("Input Data Tidak Valid");
+  if (!validasiAngka(hargaBaru) || !validasiAngka(stokBaru)) {
+    console.log("Input Harga atau Stok Tidak Valid");
     return;
   }
+
 
   //UPDATE Data Pada Array
   produk.nama = namaBaru;
   produk.jenis = jenisBaru;
   produk.harga = hargaBaru;
   produk.stok = stokBaru;
-  produk.statusDiskon = diskonBaru === "ya";
-  produk.tersedia = tersediaBaru === "ya";
+  produk.tersedia = stokBaru > 0; //sistem Status Otomatis
 
   console.log("Data Berhasil Dimasukkan!");
 }
 
 //Fitur DELETE
 function hapusProduk(): void {
-  console.log("\n--- HAPUS DATA PRODUK ---");
-  const id: string = readlinesync
-    .question("Masukkan ID Produk yang Akan Dihapus: ")
-    .trim();
+  console.log("\n------ HAPUS DATA PRODUK -----");
+  if (daftarProduk.length === 0) {
+    console.log("Data Produk Masih Kosong");
+    return;
+  }
+
+  const id: string = readlinesync.question("Masukkan ID Produk yang Akan Dihapus: ").trim();
   const indeks: number = cariProdukId(id);
 
   if (indeks == -1) {
@@ -255,8 +240,7 @@ function hapusProduk(): void {
     "Produk ditemukan: " + produk.nama + " (Stok: " + produk.stok + ")",
   );
   const konfirmasi: string = readlinesync
-    .question("Yakin ingin menghapus data ini? (y/n): ")
-    .toLowerCase();
+    .question("Yakin ingin menghapus data ini? (y/n): ").trim().toLowerCase();
 
   if (konfirmasi === "y") {
     daftarProduk.splice(indeks, 1); //Utk Menghapus produk dari
@@ -268,7 +252,12 @@ function hapusProduk(): void {
 
 //Fitur SEARCH & FILTER Produk ID
 function cariProduk(): void {
-  console.log("\n---CARI PRODUK---");
+  console.log("\n----- CARI PRODUK -----");
+  if (daftarProduk.length === 0) {
+    console.log ("Data Produk Masih Kosong");
+    return;
+  }
+
   console.log("1. Cari Berdasarkan Kata Kunci Nama");
   console.log("2. Filter Berdasarkan Jenis Produk");
   const pilihCari: string = readlinesync.question("Pilih Opsi (1-2): ").trim();
@@ -339,7 +328,12 @@ function cariProduk(): void {
 
 //Fitur Transaksi Kasir
 function prosesTransaksi(): void {
-  console.log("\n---TRANSAKSI KASIR---");
+  console.log("\n------TRANSAKSI KASIR------");
+  if (daftarProduk.length === 0) {
+    console.log("Data Produk Masih Kosong");
+    return;
+  }
+
   const id: string = readlinesync
     .question("Masukkan ID Produk yang dibeli: ")
     .trim();
@@ -381,38 +375,38 @@ function prosesTransaksi(): void {
       .toLowerCase();
   }
 
-  const metodeBayar: string = readlinesync
-    .question("Metode Bayar (tunai/qris): ")
-    .toLowerCase();
-  const uangPembayaran: number = parseFloat(
-    readlinesync.question("Nominal Uang Bayar (Rp): "),
-  );
+  //INPUT DISKON PELANGGAN SETIA (Y/N)
+  const inputPelangganSetia: string = readlinesync.question("Apakah Pelanggan Setia? (y/n): ").trim().toLowerCase();
+  const metodeBayar: string = readlinesync.question("Metode Bayar (tunai/qris): ").trim().toLowerCase();
+  const uangPembayaran: number = parseFloat(readlinesync.question("Nominal Uang Bayar (Rp): "),);
 
-  if (!validasiAngka(uangPembayaran)) {
+  if (!validasiAngka(uangPembayaran)){
     console.log("Transaksi Gagal: Nominal Uang Tidak Valid");
     return;
   }
 
-  const hargaSatuan: number = hitungHargaProduk(produk, tipeIsi, tipeGas);
+  const hargaSatuan: number = hitungHargaProduk(produk, tipeIsi,tipeGas);
   const subtotal: number = hargaSatuan * jumlahBeli;
-
   let diskon: number = 0;
-  if (produk.statusDiskon) {
+
+  //y Akan memberikan diskon
+  if (inputPelangganSetia === "y") {
     diskon = subtotal;
     diskon *= 0.1;
   }
+
   const biayaAdmin: number = metodeBayar === "qris" ? 2500 : 0;
-  const totalAkhir: number = subtotal - diskon + biayaAdmin;
   const bonusPoin: number = Math.floor(subtotal / 10000);
   const sisaMenujuPoin: number = subtotal % 10000;
+  const totalAkhir: number = subtotal - diskon + biayaAdmin;
 
   //TAMPILAN STRUK
-  console.log("\n-----STRUK PEMBAYARAN-----");
+  console.log("\n-------STRUK PEMBAYARAN--------");
   console.log("Barang         : " + produk.nama + " (x" + jumlahBeli + ")");
   console.log("Subtotal       : Rp." + subtotal);
   console.log("Diskon (10%)   : Rp." + diskon);
   console.log("Biaya Admin    : Rp." + biayaAdmin);
-  console.log("\n--------------------------");
+  console.log("\n-------------------------------");
   console.log("Total Akhir    : Rp." + totalAkhir);
   console.log("Bonus Poin     : " + bonusPoin + "poin");
   console.log(
@@ -423,19 +417,19 @@ function prosesTransaksi(): void {
   if (uangPembayaran >= totalAkhir) {
     produk.stok -= jumlahBeli; //Stok berkurang apabila ada yg beli
     const kembalian: number = uangPembayaran - totalAkhir;
-    console.log("Transaksi Berhasil! Kembalian: Rp" + kembalian);
+    console.log("Transaksi Berhasil! Kembalian: Rp. " + kembalian);
   } else {
     const kekurangan: number = totalAkhir - uangPembayaran;
-    console.log("Transaksi Gagal : Uang Anda Kurang Rp" + kekurangan);
+    console.log("Transaksi Gagal : Uang Anda Kurang Rp. " + kekurangan);
   }
 }
 //MENU UTAMA
 let pilihanMenu: string = "";
 
 do {
-  console.log("\n====================================");
+  console.log("\n=======================================");
   console.log("      SISTEM KASIR TOKO MBAK TIKA");
-  console.log("\n====================================");
+  console.log("\n=======================================");
   console.log("1. Create (Tambah Produk)");
   console.log("2. Read (Lihat ID Produk)");
   console.log("3. Update (Ubah Data Produk)");
