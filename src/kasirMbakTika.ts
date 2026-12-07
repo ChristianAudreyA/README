@@ -263,11 +263,18 @@ function cariProduk(): void {
   const pilihCari: string = readlinesync.question("Pilih Opsi (1-2): ").trim();
 
   if (pilihCari === "1") {
-    const katakunci: string = readlinesync
+       const katakunci: string = readlinesync
       .question("Masukkan Nama Produk: ")
+      .trim()
       .toLowerCase();
-    let jumlahKetemu: number = 0;
 
+    //Validasi kata kunci
+    if (katakunci === "") {
+      console.log("Kata kunci tidak boleh kosong");
+      return;
+    }
+
+    let jumlahKetemu: number = 0;
     //Looping array
     for (let i: number = 0; i < daftarProduk.length; i++) {
       const p = daftarProduk[i]!;
@@ -298,6 +305,18 @@ function cariProduk(): void {
       .question("Masukkan Jenis (makanan/minuman/galon/gas): ")
       .trim()
       .toLowerCase();
+          //Validasi jenis
+    const jenisValid: string[] = ["makanan", "minuman", "galon", "gas"];
+
+    if (filterJenis === "") {
+      console.log("Jenis produk tidak boleh kosong");
+      return;
+    }
+
+    if (!jenisValid.includes(filterJenis)) {
+      console.log("Jenis tidak valid. Pilih: makanan/minuman/galon/gas");
+      return;
+    }
 
     //FILTER ARRAY
     const hasilFilter: Produk[] = daftarProduk.filter(
