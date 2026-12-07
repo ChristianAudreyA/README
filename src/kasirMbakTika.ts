@@ -290,8 +290,10 @@ function cariProduk(): void {
 
     if (jumlahKetemu === 0) {
       console.log("Data Tidak Ditemukan");
+    } else {
+      console.log("Jumlah hasil Ditemukan: " + jumlahKetemu + " produk.");
     }
-  } else if (pilihCari === "2") {
+  }  else if (pilihCari === "2") {
     const filterJenis: string = readlinesync
       .question("Masukkan Jenis (makanan/minuman/galon/gas): ")
       .trim()
@@ -320,6 +322,7 @@ function cariProduk(): void {
             p.stok,
         );
       }
+      console.log("Jumlah hasil ditemukan: " + hasilFilter.length + " produk.");
     }
   } else {
     console.log("Pilihan Tidak Valid");
@@ -416,6 +419,7 @@ function prosesTransaksi(): void {
   //Validasi stok
   if (uangPembayaran >= totalAkhir) {
     produk.stok -= jumlahBeli; //Stok berkurang apabila ada yg beli
+    produk.tersedia = produk.stok > 0;
     const kembalian: number = uangPembayaran - totalAkhir;
     console.log("Transaksi Berhasil! Kembalian: Rp. " + kembalian);
   } else {
