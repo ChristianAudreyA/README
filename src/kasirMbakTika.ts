@@ -311,11 +311,18 @@ function cariProduk(): void {
   const pilihCari: string = readlinesync.question("Pilih Opsi (1-2): ").trim();
 
   if (pilihCari === "1") {
-    const katakunci: string = readlinesync
+       const katakunci: string = readlinesync
       .question("Masukkan Nama Produk: ")
+      .trim()
       .toLowerCase();
-    let jumlahKetemu: number = 0;
 
+    //Validasi kata kunci
+    if (katakunci === "") {
+      console.log("Kata kunci tidak boleh kosong");
+      return;
+    }
+
+    let jumlahKetemu: number = 0;
     //Looping array
     for (let i: number = 0; i < daftarProduk.length; i++) {
       const p = daftarProduk[i]!;
