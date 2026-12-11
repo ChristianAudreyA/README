@@ -316,6 +316,7 @@ function cariProduk(): void {
       .toLowerCase();
     let jumlahKetemu: number = 0;
 
+    let jumlahKetemu: number = 0;
     //Looping array
     for (let i: number = 0; i < daftarProduk.length; i++) {
       const p = daftarProduk[i]!;
