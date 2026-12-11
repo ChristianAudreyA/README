@@ -130,7 +130,7 @@ function tambahProduk(): void {
 function lihatProdukById(): void {
   console.log("\n---LIHAT DETAIL PRODUK ID ---");
   if (daftarProduk.length === 0) {
-    console.log("Data Produk Masih Kosong");
+    console.log("Data Produk Tidak Ada");
     return;
   }
 
