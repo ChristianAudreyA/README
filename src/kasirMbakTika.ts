@@ -31,7 +31,7 @@ function validasiAngka(nilai: number): boolean {
   return !isNaN(nilai) && nilai >= 0;
 }
 
-//Pilih jenis produk
+//Pilih jenis produk 
 function pilihJenisProduk(): string {
   console.log("Pilih Jenis Produk:");
   console.log("1. Makanan | 2. Minuman | 3. Galon | 4. Gas");
@@ -146,7 +146,7 @@ function tambahProduk(): void {
   console.log("Data Berhasil Ditambahkan!: ");
 }
 
-//Fitur READ 
+//Fitur READ (detail Produk)
 function lihatProdukById(): void {
   console.log("\n------ LIHAT DETAIL PRODUK ID ------");
   if (daftarProduk.length === 0) {
@@ -311,16 +311,10 @@ function cariProduk(): void {
   const pilihCari: string = readlinesync.question("Pilih Opsi (1-2): ").trim();
 
   if (pilihCari === "1") {
-       const katakunci: string = readlinesync
+    const katakunci: string = readlinesync
       .question("Masukkan Nama Produk: ")
-      .trim()
       .toLowerCase();
-
-    //Validasi kata kunci
-    if (katakunci === "") {
-      console.log("Kata kunci tidak boleh kosong");
-      return;
-    }
+    let jumlahKetemu: number = 0;
 
     let jumlahKetemu: number = 0;
     //Looping array
@@ -604,3 +598,6 @@ do {
       break;
   }
 } while (pilihanMenu !== "0");
+
+
+
